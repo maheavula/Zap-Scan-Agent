@@ -1,0 +1,9 @@
+{
+  "html_path": "logs\\scans\\scan_1797490788699\\security_report_20261217_123333.html",
+  "md_path": "logs\\scans\\scan_1797490788699\\security_report_20261217_123333.md",
+  "json_path": "logs\\scans\\scan_1797490788699\\security_report_20261217_123333.json",
+  "total_findings": 9,
+  "tp_count": 5,
+  "fp_count": 4,
+  "unverified_count": 0
+}

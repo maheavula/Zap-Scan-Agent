@@ -1,0 +1,25 @@
+{
+  "name": "zap-scan-agent",
+  "version": "1.0.0",
+  "description": "Production-hardened OWASP ZAP autonomous security scanning and AI triage agent with guardrails, audit log chaining, and self-contained reporting.",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "check": "node check-config.js",
+    "chat": "node chat.js",
+    "report": "node generate-report.js",
+    "test": "node --test tests/*.test.js && python -m unittest discover -s tests -p \"test_*.py\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "security",
+    "owasp-zap",
+    "dast",
+    "appsec",
+    "ai-triage",
+    "devsecops"
+  ],
+  "license": "MIT"
+}

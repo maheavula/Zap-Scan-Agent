@@ -1,0 +1,142 @@
+{
+  "description": "Whole-word title keywords per family C01-C20 derived from scanner finding names. Longest match wins; unmatched items fall back to C21.",
+  "families": {
+    "C01": [
+      "sql injection",
+      "nosql injection",
+      "ldap injection",
+      "xpath injection",
+      "blind sql",
+      "time based sql",
+      "error based sql",
+      "sqli",
+      "sql"
+    ],
+    "C02": [
+      "cross site scripting",
+      "cross-site scripting",
+      "dom based xss",
+      "reflected xss",
+      "stored xss",
+      "script injection",
+      "xss"
+    ],
+    "C03": [
+      "server side request forgery",
+      "server-side request forgery",
+      "out of band request",
+      "ssrf"
+    ],
+    "C04": [
+      "server side template injection",
+      "server-side template injection",
+      "template injection",
+      "expression language injection",
+      "ssti"
+    ],
+    "C05": [
+      "xml external entity",
+      "external entity",
+      "xml injection",
+      "xxe"
+    ],
+    "C06": [
+      "remote os command injection",
+      "os command injection",
+      "command injection",
+      "remote code execution",
+      "code injection",
+      "server side code injection",
+      "rce"
+    ],
+    "C07": [
+      "insecure deserialization",
+      "unsafe deserialization",
+      "object deserialization",
+      "deserialization",
+      "pickle"
+    ],
+    "C08": [
+      "http request smuggling",
+      "request smuggling",
+      "request framing",
+      "cl.te",
+      "te.cl"
+    ],
+    "C09": [
+      "http parameter pollution",
+      "parameter pollution",
+      "repeated parameter",
+      "hpp"
+    ],
+    "C10": [
+      "open redirect",
+      "external redirect",
+      "unvalidated redirect",
+      "url redirection"
+    ],
+    "C11": [
+      "cross-site request forgery",
+      "cross site request forgery",
+      "absence of anti-csrf tokens",
+      "anti-csrf",
+      "csrf"
+    ],
+    "C12": [
+      "json web token",
+      "session fixation",
+      "session hijacking",
+      "weak signature",
+      "jwt"
+    ],
+    "C13": [
+      "openid connect",
+      "delegated sign-in",
+      "oauth2",
+      "oauth",
+      "oidc",
+      "pkce"
+    ],
+    "C14": [
+      "broken object level authorization",
+      "insecure direct object reference",
+      "object level authorization",
+      "idor",
+      "bola"
+    ],
+    "C15": [
+      "business logic",
+      "workflow bypass",
+      "price manipulation",
+      "privilege escalation"
+    ],
+    "C16": [
+      "race condition",
+      "time-of-check",
+      "toctou",
+      "duplicate request"
+    ],
+    "C17": [
+      "graphql introspection",
+      "graphql"
+    ],
+    "C18": [
+      "excessive data exposure",
+      "mass assignment",
+      "api3",
+      "unrestricted resource consumption"
+    ],
+    "C19": [
+      "broken function level authorization",
+      "broken authentication",
+      "missing authentication",
+      "api authentication",
+      "api"
+    ],
+    "C20": [
+      "unrestricted file upload",
+      "arbitrary file upload",
+      "file upload"
+    ]
+  }
+}

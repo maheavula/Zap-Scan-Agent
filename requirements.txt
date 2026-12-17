@@ -1,0 +1,4 @@
+# Core Python triage and reporting modules use Python 3.10+ standard library only
+# (json, xml.etree.ElementTree, html, re, time, subprocess, pathlib, argparse, dataclasses)
+# Optional: install pytest if you prefer running tests with pytest instead of unittest.
+# pytest>=8.0.0

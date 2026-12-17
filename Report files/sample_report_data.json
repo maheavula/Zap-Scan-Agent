@@ -1,0 +1,1131 @@
+{
+  "target_url": "http://demo.testfire.net/",
+  "scan_date": "2026-12-17T12:33:33.611444",
+  "total_findings": 9,
+  "analysis_mode": "Claude-Red analysis + Claude CLI validation",
+  "validation_pipeline": {
+    "scanner": "OWASP ZAP",
+    "pass_1": "Claude-Red offensive methodology",
+    "pass_1_findings": 9,
+    "pass_2": "Claude CLI fallback validation for unresolved findings",
+    "pass_2_findings": 0
+  },
+  "findings_by_risk": {
+    "Medium": 3,
+    "Low": 3,
+    "Informational": 3
+  },
+  "by_category": {
+    "offensive-csrf": 1,
+    "offensive-generic": 8
+  },
+  "priority_count": 9,
+  "tp_count": 5,
+  "fp_count": 4,
+  "unverified_count": 0,
+  "fp_rate": 44.4,
+  "findings": [
+    {
+      "plugin_id": "10202",
+      "name": "Absence of Anti-CSRF Tokens",
+      "risk": "Medium",
+      "risk_code": "2",
+      "confidence": "1",
+      "description": "<p>No Anti-CSRF tokens were found in a HTML submission form.</p><p>A cross-site request forgery is an attack that involves forcing a victim to send an HTTP request to a target destination without their knowledge or intent in order to perform an action as the victim. The underlying cause is application functionality using predictable URL/form actions in a repeatable way. The nature of the attack is that CSRF exploits the trust that a web site has for a user. By contrast, cross-site scripting (XSS) exploits the trust that a user has for a web site. Like XSS, CSRF attacks are not necessarily cross-site, but they can be. Cross-site request forgery is also known as CSRF, XSRF, one-click attack, session riding, confused deputy, and sea surf.</p><p></p><p>CSRF attacks are effective in a number of situations, including:</p><p>    * The victim has an active session on the target site.</p><p>    * The victim is authenticated via HTTP auth on the target site.</p><p>    * The victim is on the same local network as the target site.</p><p></p><p>CSRF has primarily been used to perform an action against a target site using the victim's privileges, but recent techniques have been discovered to disclose information by gaining access to the response. The risk of information disclosure is dramatically increased when the target site is vulnerable to XSS, because XSS can be used as a platform for CSRF, allowing the attack to operate within the bounds of the same-origin policy.</p>",
+      "solution": "<p>Phase: Architecture and Design</p><p>Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.</p><p>For example, use anti-CSRF packages such as the OWASP CSRFGuard.</p><p></p><p>Phase: Implementation</p><p>Ensure that your application is free of cross-site scripting issues, because most CSRF defenses can be bypassed using attacker-controlled script.</p><p></p><p>Phase: Architecture and Design</p><p>Generate a unique nonce for each form, place the nonce into the form, and verify the nonce upon receipt of the form. Be sure that the nonce is not predictable (CWE-330).</p><p>Note that this can be bypassed using XSS.</p><p></p><p>Identify especially dangerous operations. When the user performs a dangerous operation, send a separate confirmation request to ensure that the user intended to perform that operation.</p><p>Note that this can be bypassed using XSS.</p><p></p><p>Use the ESAPI Session Management control.</p><p>This control includes a component for CSRF.</p><p></p><p>Do not use the GET method for any request that triggers a state change.</p><p></p><p>Phase: Implementation</p><p>Check the HTTP Referer header to see if the request originated from an expected page. This could break legitimate functionality, because users or proxies may have disabled sending the Referer for privacy reasons.</p>",
+      "reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html</p><p>https://cwe.mitre.org/data/definitions/352.html</p>",
+      "cwe_id": "352",
+      "wasc_id": "9",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<form action=\"doLogin\" method=\"post\" name=\"login\" id=\"login\" onsubmit=\"return (confirminput(login));\">",
+          "otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 2: \"btnSubmit\" \"passw\" \"uid\" ].",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "<form action=\"doLogin\" method=\"post\" name=\"login\" id=\"login\" onsubmit=\"return (confirminput(login));\">"
+        }
+      ],
+      "instance_count": 1,
+      "skill": "offensive-csrf",
+      "finding_name": "Absence of Anti-CSRF Tokens",
+      "skill_used": "offensive-csrf",
+      "tpfp_decision": "FP",
+      "tpfp_confidence": 70,
+      "tpfp_reasoning": "The only flagged form is the login form (action=\"doLogin\") on login.jsp. It is a public, pre-authentication form with no sensitive state-changing action behind an existing session. Login CSRF has low impact, so the Medium rating is not supported by the evidence.",
+      "exploitation_technique": "An attacker could in theory host a page that submits a login request to the application, signing a victim into an attacker-controlled account (login CSRF). Impact is limited because the form is a pre-authentication login page and the evidence shows no other state-changing form.",
+      "payload_variants": [
+        "<form action=\"doLogin\" method=\"post\" name=\"login\" id=\"login\" onsubmit=\"return (confirminput(login));\">"
+      ],
+      "short_description": "The login form on the login page does not include an anti-forgery token. This means the site cannot confirm that a submission came from its own page. It is a low-impact issue because the form is the public sign-in page.",
+      "business_impact": "Limited risk. An attacker could at most trick a user into signing in to an attacker-controlled account, which could confuse users or capture their later activity.",
+      "cvss_justification": "The affected form is a public login form with no sensitive action in the evidence. This supports Low severity rather than the Medium that ZAP reported.",
+      "remediation_code": "// Java servlet/JSP: issue and validate a per-session token (or use a framework such as Spring Security)\n// On GET login.jsp:\nString token = java.util.UUID.randomUUID().toString();\nsession.setAttribute(\"csrfToken\", token);\n// In the form: <input type=\"hidden\" name=\"csrfToken\" value=\"${csrfToken}\">\n// In doLogin:\nif (!token.equals(request.getParameter(\"csrfToken\"))) { response.sendError(403); return; }\n// Also set SameSite=Lax/Strict on the session cookie and validate the Origin header.",
+      "detection_evasion": "Monitor login attempts whose Origin or Referer header does not match the site's own domain. Alert on unusual login patterns such as sign-ins immediately followed by unexpected activity.",
+      "poc_steps": [
+        "Send GET http://demo.testfire.net/login.jsp.",
+        "Inspect the response HTML and find the form <form action=\"doLogin\" method=\"post\" name=\"login\" id=\"login\" ...>.",
+        "Confirm the form contains no anti-CSRF token field. Note that it is a public login form with no sensitive action."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
+        "score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "plugin_id": "10038",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "risk_code": "2",
+      "confidence": "3",
+      "description": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+      "solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+      "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/Security/CSP/Introducing_Content_Security_Policy</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+      "cwe_id": "693",
+      "wasc_id": "15",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": ""
+        }
+      ],
+      "instance_count": 4,
+      "skill": "offensive-generic",
+      "finding_name": "Content Security Policy (CSP) Header Not Set",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "TP",
+      "tpfp_confidence": 70,
+      "tpfp_reasoning": "The scan reports the CSP header missing on HTML pages (/ and /login.jsp), and the evidence records no CSP header. robots.txt is a static file where CSP is not relevant, but the missing header on the application pages is a valid hardening gap.",
+      "exploitation_technique": "Without a CSP, the browser has no policy restricting which scripts and resources load. If a separate injection flaw exists, this removes a defence-in-depth layer and makes script injection easier to exploit. The header's absence is not directly exploitable on its own.",
+      "payload_variants": [],
+      "short_description": "The website's pages are served without a Content Security Policy header. This header tells browsers which content sources are trusted. It is missing on the home page and login page, and on one static file.",
+      "business_impact": "Increases the damage if another flaw allows malicious script injection, which could expose customer data or sessions. It is a hardening gap, not a direct breach.",
+      "cvss_justification": "This is a defence-in-depth control, not directly exploitable. The practical severity is Low to Medium, depending on whether injection flaws exist.",
+      "remediation_code": "# Apache/Tomcat example: add to the web server config\nHeader always set Content-Security-Policy \"default-src 'self'; frame-ancestors 'self'; object-src 'none'\"\n\n<!-- Or in web.xml with a servlet filter -->\n// response.setHeader(\"Content-Security-Policy\", \"default-src 'self'; frame-ancestors 'self'; object-src 'none'\");",
+      "detection_evasion": "Enable CSP report-uri/report-to so browsers report violations, and monitor those reports for unexpected script sources. Review web logs for injection attempts.",
+      "poc_steps": [
+        "Send GET http://demo.testfire.net/.",
+        "Inspect the response headers and confirm no Content-Security-Policy header is present.",
+        "Repeat for http://demo.testfire.net/login.jsp and note robots.txt is a static file where the header matters less."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "plugin_id": "10020",
+      "name": "Missing Anti-clickjacking Header",
+      "risk": "Medium",
+      "risk_code": "2",
+      "confidence": "2",
+      "description": "<p>The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.</p>",
+      "solution": "<p>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.</p><p>If you expect the page to be framed only by pages on your server (e.g. it's part of a FRAMESET) then you'll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY. Alternatively consider implementing Content Security Policy's \"frame-ancestors\" directive.</p>",
+      "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options</p>",
+      "cwe_id": "1021",
+      "wasc_id": "15",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "x-frame-options",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "x-frame-options",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "x-frame-options",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "x-frame-options",
+          "attack": "",
+          "evidence": ""
+        }
+      ],
+      "instance_count": 2,
+      "skill": "offensive-generic",
+      "finding_name": "Missing Anti-clickjacking Header",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "TP",
+      "tpfp_confidence": 72,
+      "tpfp_reasoning": "The evidence shows neither X-Frame-Options nor a CSP frame-ancestors directive on the home page and login page. The login page is a sensitive page that can be framed, so the finding is valid.",
+      "exploitation_technique": "An attacker could embed the login page in a hidden frame on a malicious site and trick a user into interacting with it unknowingly. This could lead to credential entry or unintended actions through UI redress.",
+      "payload_variants": [
+        "x-frame-options"
+      ],
+      "short_description": "The home page and login page can be embedded inside another website's frame because no anti-framing header is set. A malicious site could use this to overlay deceptive content and trick visitors into clicking.",
+      "business_impact": "Customers could be tricked into actions or credential entry on a disguised page, risking account compromise and reputational damage.",
+      "cvss_justification": "Exploitation requires user interaction and a crafted page. The login page makes this worthwhile, so Medium or Low-Medium is reasonable.",
+      "remediation_code": "# Apache\nHeader always set X-Frame-Options \"DENY\"\nHeader always set Content-Security-Policy \"frame-ancestors 'none'\"\n\n<!-- Tomcat web.xml: HttpHeaderSecurityFilter -->\n<filter>\n  <filter-name>httpHeaderSecurity</filter-name>\n  <filter-class>org.apache.catalina.filters.HttpHeaderSecurityFilter</filter-class>\n  <init-param><param-name>antiClickJackingOption</param-name><param-value>DENY</param-value></init-param>\n</filter>",
+      "detection_evasion": "Monitor for Referer headers from unknown third-party origins on login requests. Use CSP violation reporting where available.",
+      "poc_steps": [
+        "Send GET http://demo.testfire.net/.",
+        "Review the response headers and confirm there is no X-Frame-Options and no CSP frame-ancestors directive.",
+        "Repeat for http://demo.testfire.net/login.jsp and confirm the same result."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 6.5,
+        "severity": "Medium"
+      }
+    },
+    {
+      "plugin_id": "10054",
+      "name": "Cookie without SameSite Attribute",
+      "risk": "Low",
+      "risk_code": "1",
+      "confidence": "2",
+      "description": "<p>A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a 'cross-site' request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.</p>",
+      "solution": "<p>Ensure that the SameSite attribute is set to either 'lax' or ideally 'strict' for all cookies.</p>",
+      "reference": "<p>https://tools.ietf.org/html/draft-ietf-httpbis-cookie-same-site</p>",
+      "cwe_id": "1275",
+      "wasc_id": "13",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "JSESSIONID",
+          "attack": "",
+          "evidence": "Set-Cookie: JSESSIONID",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "JSESSIONID",
+          "attack": "",
+          "evidence": "Set-Cookie: JSESSIONID"
+        }
+      ],
+      "instance_count": 1,
+      "skill": "offensive-generic",
+      "finding_name": "Cookie without SameSite Attribute",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "TP",
+      "tpfp_confidence": 75,
+      "tpfp_reasoning": "The evidence shows a Set-Cookie for JSESSIONID on login.jsp, and the SameSite attribute is not set. The session cookie is security-relevant, so the finding is valid, though the impact is limited.",
+      "exploitation_technique": "Because the session cookie lacks SameSite, browsers may attach it to cross-site requests. This can make cross-site request forgery against authenticated users easier. The risk depends on whether the application also has state-changing actions that lack anti-CSRF protection.",
+      "payload_variants": [
+        "Set-Cookie: JSESSIONID"
+      ],
+      "short_description": "The session cookie (JSESSIONID) set by the login page does not include the SameSite attribute. Browsers may therefore send it along with requests that originate from other websites.",
+      "business_impact": "Raises the chance that a malicious site could trigger actions in a logged-in user's session, affecting customer accounts and trust.",
+      "cvss_justification": "This is a low-severity hardening issue. Exploitation requires another weakness, such as missing CSRF protection, and user interaction.",
+      "remediation_code": "<!-- Tomcat context.xml -->\n<CookieProcessor sameSiteCookies=\"strict\" />\n\n<!-- Or Servlet 6 web.xml -->\n<session-config>\n  <cookie-config>\n    <http-only>true</http-only>\n    <secure>true</secure>\n    <attribute><attribute-name>SameSite</attribute-name><attribute-value>Strict</attribute-value></attribute>\n  </cookie-config>\n</session-config>",
+      "detection_evasion": "Monitor for authenticated state-changing requests with cross-origin Origin or Referer headers. Alert on session use from unexpected contexts.",
+      "poc_steps": [
+        "Send GET http://demo.testfire.net/login.jsp.",
+        "Inspect the response headers for Set-Cookie: JSESSIONID.",
+        "Confirm the cookie has no SameSite attribute."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 3.9,
+        "severity": "Low"
+      }
+    },
+    {
+      "plugin_id": "10036",
+      "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+      "risk": "Low",
+      "risk_code": "1",
+      "confidence": "3",
+      "description": "<p>The web/application server is leaking version information via the \"Server\" HTTP response header. Access to such information may facilitate attackers identifying other vulnerabilities your web/application server is subject to.</p>",
+      "solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to suppress the \"Server\" header or provide generic details.</p>",
+      "reference": "<p>https://httpd.apache.org/docs/current/mod/core.html#servertokens</p><p>https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10)</p><p>https://www.troyhunt.com/shhh-dont-let-your-response-headers/</p>",
+      "cwe_id": "497",
+      "wasc_id": "13",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Apache-Coyote/1.1",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Apache-Coyote/1.1",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Zscaler/6.2",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Apache-Coyote/1.1"
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Apache-Coyote/1.1"
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Zscaler/6.2"
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Apache-Coyote/1.1"
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Zscaler/6.2"
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Zscaler/6.2"
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "Zscaler/6.2"
+        }
+      ],
+      "instance_count": 7,
+      "skill": "offensive-generic",
+      "finding_name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "TP",
+      "tpfp_confidence": 80,
+      "tpfp_reasoning": "The evidence shows the Server header values 'Apache-Coyote/1.1' on the application root, so the disclosure is real. The 'Zscaler/6.2' match likely comes from an intermediary proxy rather than the application server, so it is less relevant. The issue is low risk because it only helps attacker reconnaissance.",
+      "exploitation_technique": "An attacker can read the disclosed server product and version to look up known vulnerabilities for that release. This narrows and speeds up targeted attacks, but the header does not give access on its own.",
+      "payload_variants": [
+        "Apache-Coyote/1.1",
+        "Zscaler/6.2"
+      ],
+      "short_description": "The web server reports its product name and version in every response header. This was seen on the site's home page. The information helps outsiders identify which known weaknesses may apply to the server.",
+      "business_impact": "Version details make it easier for attackers to plan targeted attacks against the site. The direct risk is low, but it supports reconnaissance.",
+      "cvss_justification": "Low severity is appropriate: the issue exposes only version metadata with no direct confidentiality, integrity or availability impact (CVSS about 3.7 or lower).",
+      "remediation_code": "# Apache Tomcat server.xml - suppress the Server header value\n<Connector port=\"8080\" protocol=\"HTTP/1.1\" server=\" \" />\n\n# If fronted by Apache httpd:\nServerTokens Prod\nServerSignature Off\n# Also configure any upstream proxy to strip or genericize the Server header.",
+      "detection_evasion": "Monitor for scanners and clients that fingerprint the server through repeated requests to the root and error pages. Alert on bursts of requests that probe for version-specific paths.",
+      "poc_steps": [
+        "Send a GET request to http://demo.testfire.net/.",
+        "Inspect the response headers.",
+        "Observe that the Server header contains 'Apache-Coyote/1.1'."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 3.9,
+        "severity": "Low"
+      }
+    },
+    {
+      "plugin_id": "10021",
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "risk_code": "1",
+      "confidence": "2",
+      "description": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p>",
+      "solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</p>",
+      "reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://owasp.org/www-community/Security_Headers</p>",
+      "cwe_id": "693",
+      "wasc_id": "15",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "x-content-type-options",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses.",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "x-content-type-options",
+          "attack": "",
+          "evidence": "",
+          "otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses.",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "x-content-type-options",
+          "attack": "",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "x-content-type-options",
+          "attack": "",
+          "evidence": ""
+        }
+      ],
+      "instance_count": 2,
+      "skill": "offensive-generic",
+      "finding_name": "X-Content-Type-Options Header Missing",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "TP",
+      "tpfp_confidence": 70,
+      "tpfp_reasoning": "The evidence lists the x-content-type-options header as missing on two HTML pages (the root and login.jsp). The missing header is a real configuration gap, but it matters little for these pages, so the impact is limited.",
+      "exploitation_technique": "Without the nosniff directive, some older browsers may guess a response's content type. If an attacker could place user-controlled content on the site, that content could be interpreted as a different, executable type. No such content was shown in the evidence.",
+      "payload_variants": [],
+      "short_description": "The site does not send the X-Content-Type-Options security header. It was missing on the home page and the login page. This header tells browsers not to guess a file's type, which reduces certain content-confusion attacks.",
+      "business_impact": "The missing header slightly weakens browser-side protections for users, especially on the login page. The likelihood and impact are low.",
+      "cvss_justification": "Low severity is appropriate: exploitation requires older browsers and an attacker-controlled content vector, and no such vector was shown in the evidence.",
+      "remediation_code": "<!-- web.xml: Tomcat HttpHeaderSecurityFilter -->\n<filter>\n  <filter-name>httpHeaderSecurity</filter-name>\n  <filter-class>org.apache.catalina.filters.HttpHeaderSecurityFilter</filter-class>\n  <init-param>\n    <param-name>antiClickJackingEnabled</param-name>\n    <param-value>true</param-value>\n  </init-param>\n  <init-param>\n    <param-name>blockContentTypeSniffingEnabled</param-name>\n    <param-value>true</param-value>\n  </init-param>\n</filter>\n<filter-mapping>\n  <filter-name>httpHeaderSecurity</filter-name>\n  <url-pattern>/*</url-pattern>\n</filter-mapping>",
+      "detection_evasion": "Run periodic header-compliance scans, and add a CI check that fails if X-Content-Type-Options: nosniff is absent. Monitor for unexpected content-type mismatches on uploaded or user-supplied content.",
+      "poc_steps": [
+        "Send a GET request to http://demo.testfire.net/login.jsp.",
+        "Inspect the response headers.",
+        "Observe that no X-Content-Type-Options header is present."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 3.9,
+        "severity": "Low"
+      }
+    },
+    {
+      "plugin_id": "10027",
+      "name": "Information Disclosure - Suspicious Comments",
+      "risk": "Informational",
+      "risk_code": "0",
+      "confidence": "2",
+      "description": "<p>The response appears to contain suspicious comments which may help an attacker.</p>",
+      "solution": "<p>Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.</p>",
+      "reference": "",
+      "cwe_id": "615",
+      "wasc_id": "13",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "admin",
+          "otherinfo": "The following pattern was used: \\bADMIN\\b and was detected in likely comment: \"<!-- To get the latest admin login, please contact SiteOps at 415-555-6159 -->\", see evidence field for the suspicious comment/snippet.",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "",
+          "attack": "",
+          "evidence": "admin"
+        }
+      ],
+      "instance_count": 1,
+      "skill": "offensive-generic",
+      "finding_name": "Information Disclosure - Suspicious Comments",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "FP",
+      "tpfp_confidence": 60,
+      "tpfp_reasoning": "The only match is the word 'admin' on the login page, and the evidence does not show the surrounding comment text. It cannot be confirmed that the comment holds sensitive data such as credentials or internal paths, so the impact gate is not met.",
+      "exploitation_technique": "If a developer comment did contain internal details, an attacker could use it to learn about the application's structure. The evidence shows only the keyword, so no concrete abuse path is demonstrated.",
+      "payload_variants": [
+        "admin"
+      ],
+      "short_description": "The login page contains text that the scanner flagged as a possible developer comment, matching the word 'admin'. The scanner's keyword match alone does not show that sensitive information is exposed, so manual review of the page source is recommended.",
+      "business_impact": "There is no confirmed business risk from the evidence. If the comments do reveal internal details, they could slightly help an attacker.",
+      "cvss_justification": "Informational severity is appropriate: only a keyword match was captured and no sensitive content was shown.",
+      "remediation_code": "<%-- Use server-side JSP comments, which are not sent to the client --%>\n<%-- internal note: not rendered in the response --%>\n<!-- Remove HTML comments containing internal details before release -->",
+      "detection_evasion": "Add a build-pipeline check that strips or flags HTML comments containing keywords such as admin, password or TODO. Review page source before each release.",
+      "poc_steps": [
+        "Send a GET request to http://demo.testfire.net/login.jsp.",
+        "View the response body source.",
+        "Locate the occurrence of the match 'admin' and review the surrounding comment."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 0.0,
+        "severity": "None"
+      }
+    },
+    {
+      "plugin_id": "10112",
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "risk_code": "0",
+      "confidence": "2",
+      "description": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+      "solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+      "reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+      "cwe_id": "-1",
+      "wasc_id": "-1",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "JSESSIONID",
+          "attack": "",
+          "evidence": "JSESSIONID",
+          "otherinfo": "cookie:JSESSIONID",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net/login.jsp",
+          "method": "GET",
+          "param": "JSESSIONID",
+          "attack": "",
+          "evidence": "JSESSIONID"
+        }
+      ],
+      "instance_count": 1,
+      "skill": "offensive-generic",
+      "finding_name": "Session Management Response Identified",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "FP",
+      "tpfp_confidence": 85,
+      "tpfp_reasoning": "This is an informational ZAP alert that only records the presence of a JSESSIONID session token on the login page, which is expected behaviour. It does not describe a vulnerability, and the evidence shows no weakness in the session handling.",
+      "exploitation_technique": "No weakness is shown by this alert. The session cookie's cookie flags and its post-login behaviour would need separate testing for any session-related abuse.",
+      "payload_variants": [
+        "JSESSIONID"
+      ],
+      "short_description": "The scanner noted that the login page issues a session cookie named JSESSIONID. This is normal behaviour for web applications and is reported only so the scanner can track sessions. It is not a vulnerability.",
+      "business_impact": "There is no direct business risk from this observation. It is an informational note about normal session handling.",
+      "cvss_justification": "Informational severity is appropriate: the alert flags a normal session cookie and shows no security weakness.",
+      "remediation_code": "<!-- web.xml: harden the session cookie -->\n<session-config>\n  <cookie-config>\n    <http-only>true</http-only>\n    <secure>true</secure>\n  </cookie-config>\n</session-config>",
+      "detection_evasion": "Monitor for session-token reuse from multiple IP addresses and for session fixation attempts. Confirm that a new session ID is issued after login.",
+      "poc_steps": [
+        "Send a GET request to http://demo.testfire.net/login.jsp.",
+        "Inspect the response headers.",
+        "Observe that a session cookie named JSESSIONID is issued."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 0.0,
+        "severity": "None"
+      }
+    },
+    {
+      "plugin_id": "10104",
+      "name": "User Agent Fuzzer",
+      "risk": "Informational",
+      "risk_code": "0",
+      "confidence": "2",
+      "description": "<p>Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.</p>",
+      "solution": "",
+      "reference": "<p>https://owasp.org/wstg</p>",
+      "cwe_id": "0",
+      "wasc_id": "0",
+      "evidence_list": [
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": "",
+          "otherinfo": "",
+          "request_header": "",
+          "request_body": "",
+          "response_header": "",
+          "response_body": ""
+        }
+      ],
+      "all_instances": [
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "msnbot/1.1 (+http://search.msn.com/msnbot.htm)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "msnbot/1.1 (+http://search.msn.com/msnbot.htm)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/robots.txt",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "msnbot/1.1 (+http://search.msn.com/msnbot.htm)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16",
+          "evidence": ""
+        },
+        {
+          "uri": "http://demo.testfire.net/sitemap.xml",
+          "method": "GET",
+          "param": "Header User-Agent",
+          "attack": "msnbot/1.1 (+http://search.msn.com/msnbot.htm)",
+          "evidence": ""
+        }
+      ],
+      "instance_count": 48,
+      "skill": "offensive-generic",
+      "finding_name": "User Agent Fuzzer",
+      "skill_used": "offensive-generic",
+      "tpfp_decision": "FP",
+      "tpfp_confidence": 80,
+      "tpfp_reasoning": "The evidence lists only the fuzzed User-Agent values and does not show any status code or response body difference from the baseline. The alert is Informational, has no CWE mapping, and by design flags response variation. That variation is commonly benign, such as mobile or legacy-browser content negotiation.",
+      "exploitation_technique": "A different response for particular User-Agent values could expose alternate content paths, such as legacy or mobile views, that are less well tested. An attacker could spoof those values to reach that content. The evidence does not show any such difference or any sensitive content.",
+      "payload_variants": [
+        "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)",
+        "Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)",
+        "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)"
+      ],
+      "short_description": "The scanner sent requests to the home page of demo.testfire.net with different browser identifiers (User-Agent values). It flags any change in the response. This is an informational observation, and the evidence does not show a security weakness.",
+      "business_impact": "Minimal direct risk. Differing responses by browser type are usually normal. They only matter if they expose untested or less-protected content paths.",
+      "cvss_justification": "This is Informational with no CWE mapping. The evidence shows no confidentiality, integrity or availability impact, so no CVSS score applies.",
+      "remediation_code": "No fix is required. As good practice, make sure no security controls depend on the User-Agent header.\n```text\n# Server-side policy\n# Apply the same authentication, authorization and input validation to every request,\n# whatever the User-Agent value is.\n```",
+      "detection_evasion": "Monitor for unusual or legacy User-Agent strings sent in rapid succession from one source, which can indicate automated scanning. Do not rely on User-Agent for access control, because it is trivially spoofed.",
+      "poc_steps": [
+        "Send a GET request to http://demo.testfire.net with the User-Agent header set to 'Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)'.",
+        "Repeat the request with the User-Agent values 'Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)' and 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)'.",
+        "Compare each response status code and body hash with the baseline response. The supplied evidence does not show any difference, so this cannot be confirmed."
+      ],
+      "cvss": {
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+        "score": 0.0,
+        "severity": "None"
+      }
+    }
+  ],
+  "coverage": {
+    "mode": "deep",
+    "durationSeconds": 140,
+    "authentication": "ZAP login session (form login)",
+    "browser": "Chrome",
+    "phases": [
+      {
+        "key": "spider",
+        "label": "Spider",
+        "status": "finished",
+        "seconds": 3,
+        "urlsFound": 5,
+        "reason": null
+      },
+      {
+        "key": "spiderAjax",
+        "label": "JavaScript spider",
+        "status": "finished",
+        "seconds": 44,
+        "urlsFound": 3,
+        "reason": null
+      },
+      {
+        "key": "passiveScan-wait",
+        "label": "Passive scan",
+        "status": "finished",
+        "seconds": 0,
+        "urlsFound": null,
+        "reason": null
+      },
+      {
+        "key": "activeScan",
+        "label": "Active scan",
+        "status": "finished",
+        "seconds": 76,
+        "urlsFound": null,
+        "reason": null
+      }
+    ],
+    "urlsFound": {
+      "spider": 5,
+      "javascriptSpider": 3
+    },
+    "activeScanRan": true,
+    "planStatus": "succeeded",
+    "findings": {
+      "alertTypes": 9,
+      "urlsWithFindings": 5,
+      "attackPayloads": 48
+    },
+    "warnings": []
+  }
+}

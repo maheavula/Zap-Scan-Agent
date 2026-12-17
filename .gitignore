@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+.sessions/
+*.key
+*.pem
+*.tmp.json
+.scan.lock
+.DS_Store
+Thumbs.db

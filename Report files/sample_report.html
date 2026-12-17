@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Security Assessment Report - demo.testfire.net</title>
+<style>
+:root{--navy:#0B1F3A;--navy2:#13335C;--ink:#1F2937;--muted:#6B7280;--line:#E5E7EB;--soft:#F3F6FA;
+--tp:#15803D;--uv:#B45309;--fp:#6B7280;--accent:#1D4ED8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#EEF2F7;color:var(--ink);font:14px/1.55 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+a{color:var(--accent)}
+.cover{background:radial-gradient(900px 300px at 85% -10%,rgba(56,189,248,.28),transparent 60%),linear-gradient(120deg,#07162C,#0B1F3A 55%,#14407A);color:#fff;position:relative;overflow:hidden;border-bottom:4px solid #2563EB}
+.cover:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(to bottom,#000,transparent 85%);mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.cover .wrap{position:relative}
+.wrap{max-width:1100px;margin:0 auto;padding:0 28px}
+.topline{border-bottom:1px solid rgba(255,255,255,.12);padding:16px 0}
+.topline .wrap{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-name{font-size:20px;font-weight:800;letter-spacing:.14em;line-height:1.1}
+.brand-name span{color:#38BDF8}
+.brand-sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9FB3CC;margin-top:3px}
+.logo{filter:drop-shadow(0 4px 10px rgba(37,99,235,.55))}
+.hero{padding:38px 28px 40px}
+.cover .eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:700;color:#7DD3FC}
+.cover h1{margin:8px 0 8px;font-size:34px;line-height:1.18;font-weight:700;letter-spacing:-.01em}
+.cover .sub{color:#CBD5E1;font-size:16px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 14px;font-size:12.5px;color:#E2E8F0;overflow-wrap:anywhere}
+.chip b{color:#7DD3FC;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-right:6px}
+.conf{border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:3px 11px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#E2E8F0}
+.nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;flex-wrap:wrap;padding-top:0;padding-bottom:0}
+.nav a{padding:13px 14px;color:#374151;text-decoration:none;font-weight:600;font-size:13px;border-bottom:3px solid transparent}
+.nav a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:26px 0 40px}
+section.block{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 28px;margin-bottom:22px;scroll-margin-top:60px}
+h2{margin:0 0 16px;font-size:19px;color:var(--navy);padding-bottom:10px;border-bottom:2px solid var(--line)}
+h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--navy2)}
+p{margin:0 0 10px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.meta div{padding:12px 16px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.meta div:nth-child(3n){border-right:0}
+.meta div:nth-last-child(-n+3){border-bottom:0}
+.meta dt{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.meta dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.kpi{border:1px solid var(--line);border-top:4px solid var(--navy2);border-radius:8px;padding:14px 16px;background:var(--soft)}
+.kpi.tp{border-top-color:var(--tp)}.kpi.uv{border-top-color:var(--uv)}.kpi.fp{border-top-color:var(--fp)}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--navy)}
+.kpi span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.rating{display:inline-block;padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:13px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.chart-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.track{height:12px;background:#EDF1F6;border-radius:6px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:6px}
+.donut-wrap{display:flex;align-items:center;gap:22px}
+.legend div{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--soft);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#4B5563;padding:9px 10px;border-bottom:2px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:center;width:90px}
+.sev{display:inline-block;padding:2px 10px;border-radius:4px;color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid}
+.st-TP{color:var(--tp);background:#ECFDF3;border-color:#A7F3D0}
+.st-Unverified{color:var(--uv);background:#FFFBEB;border-color:#FDE68A}
+.st-FP{color:var(--fp);background:#F3F4F6;border-color:#D1D5DB}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid #CBD5E1;background:#fff;color:#374151;border-radius:6px;padding:7px 12px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+.tab:hover{border-color:var(--accent);color:var(--accent)}
+.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab small{opacity:.8;font-weight:600}
+.toolbar select,.toolbar input{border:1px solid #CBD5E1;border-radius:6px;padding:7px 10px;font:13px "Segoe UI",sans-serif;background:#fff;color:var(--ink)}
+.toolbar input{min-width:220px;flex:1}
+.btn{border:1px solid #CBD5E1;background:#fff;border-radius:6px;padding:7px 12px;font:600 13px "Segoe UI",sans-serif;cursor:pointer;color:#374151}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.count{color:var(--muted);font-size:13px;margin:0 0 12px}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #CBD5E1;border-radius:8px}
+details.finding{border:1px solid var(--line);border-left:5px solid var(--sevc);border-radius:8px;margin-bottom:12px;background:#fff}
+details.finding>summary,.fhead{display:grid;grid-template-columns:20px 84px minmax(0,1fr) 84px 118px 160px;gap:12px;align-items:center}
+details.finding>summary{list-style:none;cursor:pointer;padding:13px 16px}
+.fhead{padding:0 21px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fhead span:nth-child(n+4),details.finding>summary>span:nth-child(n+4){text-align:center}
+details.finding>summary .sev,details.finding>summary .st{display:block;width:100%;text-align:center}
+.finst{color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 22px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:#fff}
+.stat b{display:block;font-size:22px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.lead{font-size:15px;line-height:1.65}
+ol.prio{padding-left:20px}ol.prio li{margin:6px 0}
+
+details.finding>summary::-webkit-details-marker{display:none}
+details.finding>summary:hover{background:var(--soft)}
+.chev{width:7px;height:7px;border-right:2px solid #6B7280;border-bottom:2px solid #6B7280;transform:rotate(-45deg);transition:transform .2s;justify-self:center}
+details[open]>summary .chev{transform:rotate(45deg)}
+.fid{font-family:Consolas,monospace;font-weight:700;color:var(--muted);font-size:12px}
+.fname{font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.fbody{padding:4px 22px 20px;border-top:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.facts div{background:var(--soft);border-radius:6px;padding:8px 12px}
+.facts dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.facts dd{margin:1px 0 0;font-weight:600;overflow-wrap:anywhere}
+code{font-family:Consolas,"Courier New",monospace;font-size:12px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+ol,ul{margin:0 0 8px;padding-left:22px}
+li{margin:3px 0}
+.note{background:#F8FAFC;border-left:4px solid #94A3B8;padding:10px 14px;border-radius:0 6px 6px 0;margin:0 0 10px}
+.sevdef td:first-child{width:130px}
+.inst-wrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.inst-wrap th{position:sticky;top:0;z-index:1}
+td code{white-space:pre-wrap;word-break:break-word}
+details.more{margin:-2px 0 10px}
+details.more>summary{cursor:pointer;color:var(--accent);font-size:12.5px;font-weight:600;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary:before{content:"+ ";font-weight:700}
+details.more[open]>summary:before{content:"- "}
+details.more p{margin:8px 0 0;color:#4B5563;font-size:13px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:6px 0 30px}
+@media (max-width:860px){.meta,.kpis,.two,.facts,.stats{grid-template-columns:1fr 1fr}.meta div{border-right:0!important}
+.fhead{display:none}details.finding>summary{display:flex;flex-wrap:wrap}details.finding>summary .fname{flex:1 1 60%}details.finding>summary .sev,details.finding>summary .st{width:auto}}
+@media (max-width:560px){.meta,.kpis,.two,.facts,.stats{grid-template-columns:1fr}}
+@media print{body{background:#fff;font-size:12px}.nav,.toolbar,.no-print{display:none!important}
+.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section.block{border:0;padding:0;margin-bottom:18px;break-inside:auto}
+details.finding{break-inside:avoid}.sev,.rating,.fill,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{margin:14mm}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="topline"><div class="wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" width="42" height="42" role="img" aria-label="ZAP Scan shield logo">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+        <path d="M32 3 L57 12 V31 C57 46 46 57 32 61 C18 57 7 46 7 31 V12 Z" fill="url(#sg)"/>
+        <path d="M32 9 L51 16 V31 C51 42 43 51 32 55 C21 51 13 42 13 31 V16 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+        <path d="M21 32 L29 40 L44 23" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><div class="brand-name">ZAP <span>SCAN</span></div><div class="brand-sub">Automated Application Security Testing</div></div>
+    </div>
+    <span class="conf">Confidential</span>
+  </div></div>
+  <div class="wrap hero">
+    <div class="eyebrow">Dynamic Application Security Testing</div>
+    <h1>Web Application Security Assessment Report</h1>
+    <div class="sub">demo.testfire.net &middot; 17 December 2026, 12:33</div>
+    <div class="chips"><span class="chip"><b>Target</b> http://demo.testfire.net/</span><span class="chip"><b>Scan ID</b> N/A</span><span class="chip"><b>Scanner</b> OWASP ZAP</span></div>
+  </div>
+</header>
+<nav class="nav"><div class="wrap">
+  <a href="#overview">Overview</a><a href="#summary">Executive Summary</a><a href="#findings">Findings</a>
+</div></nav>
+<main><div class="wrap">
+
+<section class="block" id="overview"><h2>Assessment Overview</h2><dl class="meta"><div><dt>Target URL</dt><dd>http://demo.testfire.net/</dd></div><div><dt>Application</dt><dd>demo.testfire.net</dd></div><div><dt>Assessment Date</dt><dd>17 December 2026, 12:33</dd></div><div><dt>Scan Type</dt><dd>Deep scan</dd></div><div><dt>Authentication</dt><dd>ZAP login session (form login)</dd></div><div><dt>Scan ID</dt><dd>N/A</dd></div><div><dt>URLs Crawled</dt><dd>3 (JavaScript crawl), 5 (standard crawl)</dd></div><div><dt>Active Scan</dt><dd>Completed (48 attack payloads recorded)</dd></div><div><dt>Scan Duration</dt><dd>02:20</dd></div></dl></section>
+
+<section class="block" id="summary"><h2>Executive Summary</h2>
+  <div class="kpis">
+    <div class="kpi"><b>9</b><span>Total Findings</span></div>
+    <div class="kpi tp"><b>5</b><span>Confirmed</span></div>
+    <div class="kpi uv"><b>0</b><span>Needs Validation</span></div>
+    <div class="kpi fp"><b>4</b><span>False Positives</span></div>
+  </div>
+  <div class="two">
+    <div><div class="chart-title">Active findings by severity</div><div class="bar-row"><span>Critical</span><span class="track"><span class="fill" style="width:0.0%;background:#7F1D1D"></span></span><strong>0</strong></div><div class="bar-row"><span>High</span><span class="track"><span class="fill" style="width:0.0%;background:#DC2626"></span></span><strong>0</strong></div><div class="bar-row"><span>Medium</span><span class="track"><span class="fill" style="width:66.7%;background:#EA580C"></span></span><strong>2</strong></div><div class="bar-row"><span>Low</span><span class="track"><span class="fill" style="width:100.0%;background:#CA8A04"></span></span><strong>3</strong></div><div class="bar-row"><span>Informational</span><span class="track"><span class="fill" style="width:0.0%;background:#2563EB"></span></span><strong>0</strong></div></div>
+    <div><div class="chart-title">Validation outcome</div>
+      <div class="donut-wrap"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Validation status distribution"><circle cx="70" cy="70" r="52" fill="none" stroke="#EDF1F6" stroke-width="18"/><circle cx="70" cy="70" r="52" fill="none" stroke="#15803D" stroke-width="18" stroke-dasharray="181.51 145.21" stroke-dashoffset="-0.00" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#9CA3AF" stroke-width="18" stroke-dasharray="145.21 181.51" stroke-dashoffset="-181.51" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="24" font-weight="700" fill="#0B1F3A">9</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="#6B7280">FINDINGS</text></svg>
+        <div class="legend"><div><span class="dot" style="background:#15803D"></span>Confirmed (5)</div>
+        <div><span class="dot" style="background:#D97706"></span>Needs validation (0)</div>
+        <div><span class="dot" style="background:#9CA3AF"></span>False positive (4)</div></div></div></div>
+  </div>
+</section>
+
+<section class="block" id="findings"><h2>Findings</h2>
+  <div class="toolbar no-print">
+    <div class="tabs"><button class="tab active" data-tab="actionable">Actionable <small>(5)</small></button><button class="tab" data-tab="TP">Confirmed <small>(5)</small></button><button class="tab" data-tab="Unverified">Needs Validation <small>(0)</small></button><button class="tab" data-tab="FP">False Positives <small>(4)</small></button><button class="tab" data-tab="all">All <small>(9)</small></button></div>
+  </div>
+  <div class="toolbar no-print">
+    <input id="searchBox" type="search" placeholder="Search by name, ID or URL" aria-label="Search findings"/>
+    <select id="sevFilter" aria-label="Filter by severity"><option value="">All severities</option>
+      <option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option><option value="Informational">Informational</option></select>
+    <button class="btn" id="expandAll" type="button">Expand all</button>
+    <button class="btn" id="collapseAll" type="button">Collapse all</button>
+    <button class="btn" id="printBtn" type="button">Print / Save PDF</button>
+  </div>
+  <p class="count"><strong id="visibleCount">5</strong> finding(s) shown</p>
+  <div class="fhead"><span></span><span>ID</span><span>Vulnerability</span><span>Instances</span><span>Severity</span><span>Status</span></div>
+  
+<details class="finding" id="VULN-001" style="--sevc:#EA580C" data-finding data-status="TP" data-sev="Medium" data-text="vuln-001 content security policy (csp) header not set medium http://demo.testfire.net/ http://demo.testfire.net/login.jsp http://demo.testfire.net/robots.txt http://demo.testfire.net/sitemap.xml">
+  <summary><span class="chev"></span><span class="fid">VULN-001</span><span class="fname">Content Security Policy (CSP) Header Not Set</span><span class="finst">4</span>
+    <span class="sev" style="background:#EA580C">Medium</span><span class="st st-TP">Confirmed</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Medium</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>6.5 <small style="color:#6B7280">(estimated)</small></dd></div>
+      <div><dt>Validation Confidence</dt><dd>70%</dd></div>
+      <div><dt>Affected Instances</dt><dd>4</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/693.html" target="_blank" rel="noopener noreferrer">CWE-693</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A05:2021 Security Misconfiguration</dd></div>
+    </dl>
+    <h3>Description</h3><p>The website&#x27;s pages are served without a Content Security Policy header. This header tells browsers which content sources are trusted. It is missing on the home page and login page, and on one static file.</p><details class="more"><summary>Full scanner description</summary><p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page — covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p></details>
+    <h3>Business Impact</h3><p>Increases the damage if another flaw allows malicious script injection, which could expose customer data or sessions. It is a hardening gap, not a direct breach.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/</td><td>-</td><td>-</td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>-</td><td>-</td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>-</td><td>-</td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send GET http://demo.testfire.net/.</li><li>Inspect the response headers and confirm no Content-Security-Policy header is present.</li><li>Repeat for http://demo.testfire.net/login.jsp and note robots.txt is a static file where the header matters less.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Ensure that your web server, application server, load balancer, etc.</li><li>is configured to set the Content-Security-Policy header.</li></ul>
+    <h3>Validation Assessment</h3><p>The scan reports the CSP header missing on HTML pages (/ and /login.jsp), and the evidence records no CSP header. robots.txt is a static file where CSP is not relevant, but the missing header on the application pages is a valid hardening gap.</p>
+    <h3>References</h3><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/Security/CSP/Introducing_Content_Security_Policy" target="_blank" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/Security/CSP/Introducing_Content_Security_Policy</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</a></li><li><a href="https://www.w3.org/TR/CSP/" target="_blank" rel="noopener noreferrer">https://www.w3.org/TR/CSP/</a></li><li><a href="https://w3c.github.io/webappsec-csp/" target="_blank" rel="noopener noreferrer">https://w3c.github.io/webappsec-csp/</a></li><li><a href="https://web.dev/articles/csp" target="_blank" rel="noopener noreferrer">https://web.dev/articles/csp</a></li><li><a href="https://caniuse.com/#feat=contentsecuritypolicy" target="_blank" rel="noopener noreferrer">https://caniuse.com/#feat=contentsecuritypolicy</a></li><li><a href="https://content-security-policy.com/" target="_blank" rel="noopener noreferrer">https://content-security-policy.com/</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-002" style="--sevc:#EA580C" data-finding data-status="TP" data-sev="Medium" data-text="vuln-002 missing anti-clickjacking header medium http://demo.testfire.net/ http://demo.testfire.net/login.jsp">
+  <summary><span class="chev"></span><span class="fid">VULN-002</span><span class="fname">Missing Anti-clickjacking Header</span><span class="finst">2</span>
+    <span class="sev" style="background:#EA580C">Medium</span><span class="st st-TP">Confirmed</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Medium</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>6.5 <small style="color:#6B7280">(estimated)</small></dd></div>
+      <div><dt>Validation Confidence</dt><dd>72%</dd></div>
+      <div><dt>Affected Instances</dt><dd>2</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/1021.html" target="_blank" rel="noopener noreferrer">CWE-1021</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A05:2021 Security Misconfiguration</dd></div>
+    </dl>
+    <h3>Description</h3><p>The home page and login page can be embedded inside another website&#x27;s frame because no anti-framing header is set. A malicious site could use this to overlay deceptive content and trick visitors into clicking.</p>
+    <h3>Business Impact</h3><p>Customers could be tricked into actions or credential entry on a disguised page, risking account compromise and reputational damage.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/</td><td>x-frame-options</td><td>-</td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>x-frame-options</td><td>-</td><td>-</td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send GET http://demo.testfire.net/.</li><li>Review the response headers and confirm there is no X-Frame-Options and no CSP frame-ancestors directive.</li><li>Repeat for http://demo.testfire.net/login.jsp and confirm the same result.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers.</li><li>Ensure one of them is set on all web pages returned by your site/app.</li><li>If you expect the page to be framed only by pages on your server (e.g.</li><li>it&#x27;s part of a FRAMESET) then you&#x27;ll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY.</li><li>Alternatively consider implementing Content Security Policy&#x27;s &quot;frame-ancestors&quot; directive.</li></ul>
+    <h3>Validation Assessment</h3><p>The evidence shows neither X-Frame-Options nor a CSP frame-ancestors directive on the home page and login page. The login page is a sensitive page that can be framed, so the finding is valid.</p>
+    <h3>References</h3><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options" target="_blank" rel="noopener noreferrer">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-003" style="--sevc:#EA580C" data-finding data-status="FP" data-sev="Medium" data-text="vuln-003 absence of anti-csrf tokens medium http://demo.testfire.net/login.jsp">
+  <summary><span class="chev"></span><span class="fid">VULN-003</span><span class="fname">Absence of Anti-CSRF Tokens</span><span class="finst">1</span>
+    <span class="sev" style="background:#EA580C">Medium</span><span class="st st-FP">False Positive</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Medium</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>6.5 <small style="color:#6B7280">(estimated)</small></dd></div>
+      <div><dt>Validation Confidence</dt><dd>70%</dd></div>
+      <div><dt>Affected Instances</dt><dd>1</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/352.html" target="_blank" rel="noopener noreferrer">CWE-352</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A01:2021 Broken Access Control</dd></div>
+    </dl>
+    <h3>Description</h3><p>The login form on the login page does not include an anti-forgery token. This means the site cannot confirm that a submission came from its own page. It is a low-impact issue because the form is the public sign-in page.</p><details class="more"><summary>Full scanner description</summary><p>No Anti-CSRF tokens were found in a HTML submission form. A cross-site request forgery is an attack that involves forcing a victim to send an HTTP request to a target destination without their knowledge or intent in order to perform an action as the victim. The underlying cause is application functionality using predictable URL/form actions in a repeatable way. The nature of the attack is that CSRF exploits the trust that a web site has for a user. By contrast, cross-site scripting (XSS) exploits the trust that a user has for a web site. Like XSS, CSRF attacks are not necessarily cross-site, but they can be. Cross-site request forgery is also known as CSRF, XSRF, one-click attack, session riding, confused deputy, and sea surf. CSRF attacks are effective in a number of situations, including: * The victim has an active session on the target site. * The victim is authenticated via HTTP auth on the target site. * The victim is on the same local network as the target site. CSRF has primarily been used to perform an action against a target site using the victim&#x27;s privileges, but recent techniques have been discovered to disclose information by gaining access to the response. The risk of information disclosure is dramatically increased when the target site is vulnerable to XSS, because XSS can be used as a platform for CSRF, allowing the attack to operate within the bounds of the same-origin policy.</p></details>
+    <h3>Business Impact</h3><p>Limited risk. An attacker could at most trick a user into signing in to an attacker-controlled account, which could confuse users or capture their later activity.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>-</td><td>-</td><td><code>&lt;form action=&quot;doLogin&quot; method=&quot;post&quot; name=&quot;login&quot; id=&quot;login&quot; onsubmit=&quot;return (confirminput(login));&quot;&gt;</code></td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send GET http://demo.testfire.net/login.jsp.</li><li>Inspect the response HTML and find the form .</li><li>Confirm the form contains no anti-CSRF token field. Note that it is a public login form with no sensitive action.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Phase: Architecture and Design Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.</li><li>For example, use anti-CSRF packages such as the OWASP CSRFGuard.</li><li>Phase: Implementation Ensure that your application is free of cross-site scripting issues, because most CSRF defenses can be bypassed using attacker-controlled script.</li><li>Phase: Architecture and Design Generate a unique nonce for each form, place the nonce into the form, and verify the nonce upon receipt of the form.</li><li>Be sure that the nonce is not predictable (CWE-330).</li><li>Note that this can be bypassed using XSS.</li><li>Identify especially dangerous operations.</li><li>When the user performs a dangerous operation, send a separate confirmation request to ensure that the user intended to perform that operation.</li><li>Note that this can be bypassed using XSS.</li><li>Use the ESAPI Session Management control.</li><li>This control includes a component for CSRF.</li><li>Do not use the GET method for any request that triggers a state change.</li><li>Phase: Implementation Check the HTTP Referer header to see if the request originated from an expected page.</li><li>This could break legitimate functionality, because users or proxies may have disabled sending the Referer for privacy reasons.</li></ul>
+    <h3>Validation Assessment</h3><p>The only flagged form is the login form (action=&quot;doLogin&quot;) on login.jsp. It is a public, pre-authentication form with no sensitive state-changing action behind an existing session. Login CSRF has low impact, so the Medium rating is not supported by the evidence.</p>
+    <h3>References</h3><ul><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html</a></li><li><a href="https://cwe.mitre.org/data/definitions/352.html" target="_blank" rel="noopener noreferrer">https://cwe.mitre.org/data/definitions/352.html</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-004" style="--sevc:#CA8A04" data-finding data-status="TP" data-sev="Low" data-text="vuln-004 cookie without samesite attribute low http://demo.testfire.net/login.jsp">
+  <summary><span class="chev"></span><span class="fid">VULN-004</span><span class="fname">Cookie without SameSite Attribute</span><span class="finst">1</span>
+    <span class="sev" style="background:#CA8A04">Low</span><span class="st st-TP">Confirmed</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Low</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>3.9 <small style="color:#6B7280">(estimated)</small></dd></div>
+      <div><dt>Validation Confidence</dt><dd>75%</dd></div>
+      <div><dt>Affected Instances</dt><dd>1</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/1275.html" target="_blank" rel="noopener noreferrer">CWE-1275</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A05:2021 Security Misconfiguration</dd></div>
+    </dl>
+    <h3>Description</h3><p>The session cookie (JSESSIONID) set by the login page does not include the SameSite attribute. Browsers may therefore send it along with requests that originate from other websites.</p><details class="more"><summary>Full scanner description</summary><p>A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a &#x27;cross-site&#x27; request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.</p></details>
+    <h3>Business Impact</h3><p>Raises the chance that a malicious site could trigger actions in a logged-in user&#x27;s session, affecting customer accounts and trust.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>JSESSIONID</td><td>-</td><td><code>Set-Cookie: JSESSIONID</code></td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send GET http://demo.testfire.net/login.jsp.</li><li>Inspect the response headers for Set-Cookie: JSESSIONID.</li><li>Confirm the cookie has no SameSite attribute.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Ensure that the SameSite attribute is set to either &#x27;lax&#x27; or ideally &#x27;strict&#x27; for all cookies.</li></ul>
+    <h3>Validation Assessment</h3><p>The evidence shows a Set-Cookie for JSESSIONID on login.jsp, and the SameSite attribute is not set. The session cookie is security-relevant, so the finding is valid, though the impact is limited.</p>
+    <h3>References</h3><ul><li><a href="https://tools.ietf.org/html/draft-ietf-httpbis-cookie-same-site" target="_blank" rel="noopener noreferrer">https://tools.ietf.org/html/draft-ietf-httpbis-cookie-same-site</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-005" style="--sevc:#CA8A04" data-finding data-status="TP" data-sev="Low" data-text="vuln-005 server leaks version information via &quot;server&quot; http response header field low http://demo.testfire.net http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/login.jsp http://demo.testfire.net/login.jsp http://demo.testfire.net/robots.txt http://demo.testfire.net/sitemap.xml">
+  <summary><span class="chev"></span><span class="fid">VULN-005</span><span class="fname">Server Leaks Version Information via &quot;Server&quot; HTTP Response Header Field</span><span class="finst">7</span>
+    <span class="sev" style="background:#CA8A04">Low</span><span class="st st-TP">Confirmed</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Low</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>3.9 <small style="color:#6B7280">(estimated)</small></dd></div>
+      <div><dt>Validation Confidence</dt><dd>80%</dd></div>
+      <div><dt>Affected Instances</dt><dd>7</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/497.html" target="_blank" rel="noopener noreferrer">CWE-497</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A05:2021 Security Misconfiguration</dd></div>
+    </dl>
+    <h3>Description</h3><p>The web server reports its product name and version in every response header. This was seen on the site&#x27;s home page. The information helps outsiders identify which known weaknesses may apply to the server.</p>
+    <h3>Business Impact</h3><p>Version details make it easier for attackers to plan targeted attacks against the site. The direct risk is low, but it supports reconnaissance.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net</td><td>-</td><td>-</td><td><code>Apache-Coyote/1.1</code></td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>-</td><td>-</td><td><code>Apache-Coyote/1.1</code></td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>-</td><td>-</td><td><code>Zscaler/6.2</code></td></tr><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>-</td><td>-</td><td><code>Apache-Coyote/1.1</code></td></tr><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>-</td><td>-</td><td><code>Zscaler/6.2</code></td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>-</td><td>-</td><td><code>Zscaler/6.2</code></td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>-</td><td>-</td><td><code>Zscaler/6.2</code></td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send a GET request to http://demo.testfire.net/.</li><li>Inspect the response headers.</li><li>Observe that the Server header contains &#x27;Apache-Coyote/1.1&#x27;.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Ensure that your web server, application server, load balancer, etc.</li><li>is configured to suppress the &quot;Server&quot; header or provide generic details.</li></ul>
+    <h3>Validation Assessment</h3><p>The evidence shows the Server header values &#x27;Apache-Coyote/1.1&#x27; on the application root, so the disclosure is real. The &#x27;Zscaler/6.2&#x27; match likely comes from an intermediary proxy rather than the application server, so it is less relevant. The issue is low risk because it only helps attacker reconnaissance.</p>
+    <h3>References</h3><ul><li><a href="https://httpd.apache.org/docs/current/mod/core.html#servertokens" target="_blank" rel="noopener noreferrer">https://httpd.apache.org/docs/current/mod/core.html#servertokens</a></li><li><a href="https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10</a></li><li><a href="https://www.troyhunt.com/shhh-dont-let-your-response-headers/" target="_blank" rel="noopener noreferrer">https://www.troyhunt.com/shhh-dont-let-your-response-headers/</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-006" style="--sevc:#CA8A04" data-finding data-status="TP" data-sev="Low" data-text="vuln-006 x-content-type-options header missing low http://demo.testfire.net/ http://demo.testfire.net/login.jsp">
+  <summary><span class="chev"></span><span class="fid">VULN-006</span><span class="fname">X-Content-Type-Options Header Missing</span><span class="finst">2</span>
+    <span class="sev" style="background:#CA8A04">Low</span><span class="st st-TP">Confirmed</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Low</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>3.9 <small style="color:#6B7280">(estimated)</small></dd></div>
+      <div><dt>Validation Confidence</dt><dd>70%</dd></div>
+      <div><dt>Affected Instances</dt><dd>2</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/693.html" target="_blank" rel="noopener noreferrer">CWE-693</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A05:2021 Security Misconfiguration</dd></div>
+    </dl>
+    <h3>Description</h3><p>The site does not send the X-Content-Type-Options security header. It was missing on the home page and the login page. This header tells browsers not to guess a file&#x27;s type, which reduces certain content-confusion attacks.</p><details class="more"><summary>Full scanner description</summary><p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to &#x27;nosniff&#x27;. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p></details>
+    <h3>Business Impact</h3><p>The missing header slightly weakens browser-side protections for users, especially on the login page. The likelihood and impact are low.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/</td><td>x-content-type-options</td><td>-</td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>x-content-type-options</td><td>-</td><td>-</td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send a GET request to http://demo.testfire.net/login.jsp.</li><li>Inspect the response headers.</li><li>Observe that no X-Content-Type-Options header is present.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to &#x27;nosniff&#x27; for all web pages.</li><li>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</li></ul>
+    <h3>Validation Assessment</h3><p>The evidence lists the x-content-type-options header as missing on two HTML pages (the root and login.jsp). The missing header is a real configuration gap, but it matters little for these pages, so the impact is limited.</p>
+    <h3>References</h3><ul><li><a href="https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85</a></li><li><a href="https://owasp.org/www-community/Security_Headers" target="_blank" rel="noopener noreferrer">https://owasp.org/www-community/Security_Headers</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-007" style="--sevc:#2563EB" data-finding data-status="FP" data-sev="Informational" data-text="vuln-007 information disclosure - suspicious comments informational http://demo.testfire.net/login.jsp">
+  <summary><span class="chev"></span><span class="fid">VULN-007</span><span class="fname">Information Disclosure - Suspicious Comments</span><span class="finst">1</span>
+    <span class="sev" style="background:#2563EB">Informational</span><span class="st st-FP">False Positive</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Informational</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>N/A</dd></div>
+      <div><dt>Validation Confidence</dt><dd>60%</dd></div>
+      <div><dt>Affected Instances</dt><dd>1</dd></div>
+      <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/615.html" target="_blank" rel="noopener noreferrer">CWE-615</a></dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A05:2021 Security Misconfiguration</dd></div>
+    </dl>
+    <h3>Description</h3><p>The login page contains text that the scanner flagged as a possible developer comment, matching the word &#x27;admin&#x27;. The scanner&#x27;s keyword match alone does not show that sensitive information is exposed, so manual review of the page source is recommended.</p>
+    <h3>Business Impact</h3><p>There is no confirmed business risk from the evidence. If the comments do reveal internal details, they could slightly help an attacker.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>-</td><td>-</td><td><code>admin</code></td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send a GET request to http://demo.testfire.net/login.jsp.</li><li>View the response body source.</li><li>Locate the occurrence of the match &#x27;admin&#x27; and review the surrounding comment.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.</li></ul>
+    <h3>Validation Assessment</h3><p>The only match is the word &#x27;admin&#x27; on the login page, and the evidence does not show the surrounding comment text. It cannot be confirmed that the comment holds sensitive data such as credentials or internal paths, so the impact gate is not met.</p>
+    
+  </div>
+</details>
+<details class="finding" id="VULN-008" style="--sevc:#2563EB" data-finding data-status="FP" data-sev="Informational" data-text="vuln-008 session management response identified informational http://demo.testfire.net/login.jsp">
+  <summary><span class="chev"></span><span class="fid">VULN-008</span><span class="fname">Session Management Response Identified</span><span class="finst">1</span>
+    <span class="sev" style="background:#2563EB">Informational</span><span class="st st-FP">False Positive</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Informational</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>N/A</dd></div>
+      <div><dt>Validation Confidence</dt><dd>85%</dd></div>
+      <div><dt>Affected Instances</dt><dd>1</dd></div>
+      <div><dt>CWE</dt><dd>Not mapped</dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>A07:2021 Identification and Authentication Failures</dd></div>
+    </dl>
+    <h3>Description</h3><p>The scanner noted that the login page issues a session cookie named JSESSIONID. This is normal behaviour for web applications and is reported only so the scanner can track sessions. It is not a vulnerability.</p><details class="more"><summary>Full scanner description</summary><p>The given response has been identified as containing a session management token. The &#x27;Other Info&#x27; field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to &quot;Auto-Detect&quot; then this rule will change the session management to use the tokens identified.</p></details>
+    <h3>Business Impact</h3><p>There is no direct business risk from this observation. It is an informational note about normal session handling.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net/login.jsp</td><td>JSESSIONID</td><td>-</td><td><code>JSESSIONID</code></td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send a GET request to http://demo.testfire.net/login.jsp.</li><li>Inspect the response headers.</li><li>Observe that a session cookie named JSESSIONID is issued.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>This is an informational alert rather than a vulnerability and so there is nothing to fix.</li></ul>
+    <h3>Validation Assessment</h3><p>This is an informational ZAP alert that only records the presence of a JSESSIONID session token on the login page, which is expected behaviour. It does not describe a vulnerability, and the evidence shows no weakness in the session handling.</p>
+    <h3>References</h3><ul><li><a href="https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/" target="_blank" rel="noopener noreferrer">https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</a></li></ul>
+  </div>
+</details>
+<details class="finding" id="VULN-009" style="--sevc:#2563EB" data-finding data-status="FP" data-sev="Informational" data-text="vuln-009 user agent fuzzer informational http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/ http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/robots.txt http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml http://demo.testfire.net/sitemap.xml">
+  <summary><span class="chev"></span><span class="fid">VULN-009</span><span class="fname">User Agent Fuzzer</span><span class="finst">48</span>
+    <span class="sev" style="background:#2563EB">Informational</span><span class="st st-FP">False Positive</span></summary>
+  <div class="fbody">
+    <dl class="facts">
+      <div><dt>Severity</dt><dd>Informational</dd></div>
+      <div><dt>CVSS v3.1</dt><dd>N/A</dd></div>
+      <div><dt>Validation Confidence</dt><dd>80%</dd></div>
+      <div><dt>Affected Instances</dt><dd>48</dd></div>
+      <div><dt>CWE</dt><dd>Not mapped</dd></div>
+      <div style="grid-column:span 3"><dt>OWASP Top 10 Mapping</dt><dd>Not mapped to OWASP Top 10</dd></div>
+    </dl>
+    <h3>Description</h3><p>The scanner sent requests to the home page of demo.testfire.net with different browser identifiers (User-Agent values). It flags any change in the response. This is an informational observation, and the evidence does not show a security weakness.</p>
+    <h3>Business Impact</h3><p>Minimal direct risk. Differing responses by browser type are usually normal. They only matter if they expose untested or less-protected content paths.</p>
+    <h3>Affected Instances</h3><div class="inst-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameter</th><th>Attack / Payload</th><th>Evidence</th></tr></thead><tbody><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net</td><td>Header User-Agent</td><td><code>msnbot/1.1 (+http://search.msn.com/msnbot.htm)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/</td><td>Header User-Agent</td><td><code>msnbot/1.1 (+http://search.msn.com/msnbot.htm)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/robots.txt</td><td>Header User-Agent</td><td><code>msnbot/1.1 (+http://search.msn.com/msnbot.htm)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3739.0 Safari/537.36 Edg/75.0.109.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/91.0</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; CPU iPhone OS 8_0_2 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12A366 Safari/600.1.4</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>Mozilla/5.0 (iPhone; U; CPU iPhone OS 3_0 like Mac OS X; en-us) AppleWebKit/528.18 (KHTML, like Gecko) Version/4.0 Mobile/7A341 Safari/528.16</code></td><td>-</td></tr><tr><td>GET</td><td>http://demo.testfire.net/sitemap.xml</td><td>Header User-Agent</td><td><code>msnbot/1.1 (+http://search.msn.com/msnbot.htm)</code></td><td>-</td></tr></tbody></table></div>
+    <h3>Steps to Reproduce</h3><ol><li>Send a GET request to http://demo.testfire.net with the User-Agent header set to &#x27;Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)&#x27;.</li><li>Repeat the request with the User-Agent values &#x27;Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)&#x27; and &#x27;Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)&#x27;.</li><li>Compare each response status code and body hash with the baseline response. The supplied evidence does not show any difference, so this cannot be confirmed.</li></ol>
+    <h3>Recommended Remediation</h3><ul><li>Review the affected feature with the application owner and confirm the intended security boundary.</li><li>Apply the relevant OWASP control for this vulnerability class across all similar endpoints.</li><li>Retest after remediation to confirm the exposure is closed without breaking expected business behavior.</li></ul>
+    <h3>Validation Assessment</h3><p>The evidence lists only the fuzzed User-Agent values and does not show any status code or response body difference from the baseline. The alert is Informational, has no CWE mapping, and by design flags response variation. That variation is commonly benign, such as mobile or legacy-browser content negotiation.</p>
+    <h3>References</h3><ul><li><a href="https://owasp.org/wstg" target="_blank" rel="noopener noreferrer">https://owasp.org/wstg</a></li></ul>
+  </div>
+</details>
+  <div id="noMatch" class="empty" hidden>No findings match the current filters.</div>
+</section>
+</div></main>
+<footer>Generated 17 December 2026, 12:33 &middot; ZAP Scan Agent &middot; Confidential &mdash; for authorised recipients only</footer>
+<script>
+(function(){
+  var state={status:'actionable',sev:'',q:''};
+  var tabs=document.querySelectorAll('[data-tab]');
+  var items=document.querySelectorAll('[data-finding]');
+  var sevSel=document.getElementById('sevFilter');
+  var search=document.getElementById('searchBox');
+  function matchStatus(st){
+    if(state.status==='all')return true;
+    if(state.status==='actionable')return st==='TP'||st==='Unverified';
+    return st===state.status;
+  }
+  function apply(){
+    var q=state.q.toLowerCase(),shown=0;
+    items.forEach(function(el){
+      var ok=matchStatus(el.dataset.status)&&(!state.sev||el.dataset.sev===state.sev)&&(!q||el.dataset.text.indexOf(q)>-1);
+      el.hidden=!ok;
+      if(ok&&el.tagName==='DETAILS')shown++;
+    });
+    document.getElementById('visibleCount').textContent=shown;
+    document.getElementById('noMatch').hidden=shown>0||items.length===0;
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(b){b.classList.remove('active')});
+    t.classList.add('active');state.status=t.dataset.tab;apply();
+  })});
+  sevSel.addEventListener('change',function(){state.sev=sevSel.value;apply()});
+  search.addEventListener('input',function(){state.q=search.value.trim();apply()});
+  function setAll(open){document.querySelectorAll('details.finding').forEach(function(d){if(!d.hidden)d.open=open})}
+  document.getElementById('expandAll').addEventListener('click',function(){setAll(true)});
+  document.getElementById('collapseAll').addEventListener('click',function(){setAll(false)});
+  document.getElementById('printBtn').addEventListener('click',function(){window.print()});
+  document.querySelectorAll('a.jump').forEach(function(a){a.addEventListener('click',function(){
+    var d=document.getElementById(a.getAttribute('href').slice(1));
+    if(d){
+      if(d.hidden){state.status='all';state.sev='';state.q='';sevSel.value='';search.value='';
+        tabs.forEach(function(b){b.classList.toggle('active',b.dataset.tab==='all')});apply()}
+      d.open=true}
+  })});
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details.finding').forEach(function(d){d.open=true})});
+  apply();
+})();
+</script>
+</body>
+</html>
